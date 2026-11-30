@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookSpace — книгарня</title>
+<style>
+:root{--ink:#25231f;--muted:#77736b;--cream:#f7f4ed;--paper:#fffdf8;--green:#38594b;--gold:#d6a85f;--line:#e8e1d5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1150px;margin:auto;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-family:Georgia,serif;font-size:25px;font-weight:bold;color:var(--green);letter-spacing:.3px}.logo span{color:var(--gold)}
+nav{display:flex;gap:22px;align-items:center}nav a{color:var(--ink);text-decoration:none;font-size:14px}nav a:hover{color:var(--green)}
+button{border:0;cursor:pointer;font-weight:700;border-radius:9px;transition:.18s}
+button:hover{transform:translateY(-1px);filter:brightness(.96)}
+.cart-btn{background:var(--green);color:white;padding:11px 16px}
+.hero{max-width:1150px;margin:0 auto;padding:62px 22px 55px;display:grid;grid-template-columns:1.1fr .9fr;gap:35px;align-items:center}
+.eyebrow{color:#9b7440;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:bold}
+h1{font-family:Georgia,serif;font-size:clamp(38px,5vw,62px);line-height:1.04;margin:14px 0 18px;font-weight:500}
+.hero p{color:var(--muted);line-height:1.7;max-width:490px}
+.primary{background:var(--green);color:white;padding:14px 21px;margin-top:12px}
+.hero-art{min-height:285px;border-radius:22px;background:linear-gradient(135deg,#e8dfce,#d7c6a9);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.book-stack{display:flex;gap:13px;align-items:end;transform:rotate(-5deg)}
+.book{width:105px;height:175px;border-radius:5px 10px 10px 5px;box-shadow:8px 10px 18px #51452c35;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#fff;font-family:Georgia,serif;font-size:17px;border-left:7px solid #ffffff35}
+.book:nth-child(1){background:#38594b;height:190px}.book:nth-child(2){background:#a75f48;height:155px}.book:nth-child(3){background:#c39a52;height:175px}
+section{max-width:1150px;margin:auto;padding:25px 22px 55px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}
+h2{font:500 34px Georgia,serif;margin:0}.sub{color:var(--muted);font-size:14px;margin-top:8px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+input,select{border:1px solid var(--line);background:var(--paper);padding:12px 14px;border-radius:9px;font-size:14px;color:var(--ink)}
+#search{flex:1;min-width:190px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filter{padding:9px 14px;background:#ebe6dc;color:#5c574f;font-size:13px}
+.filter.active{background:var(--green);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;min-width:0}
+.cover{height:190px;border-radius:9px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:white;font:20px Georgia,serif;box-shadow:inset 8px 0 0 #ffffff20;line-height:1.3}
+.card h3{font:19px Georgia,serif;margin:14px 0 5px}
+.author{font-size:13px;color:var(--muted);margin-bottom:12px}
+.card-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-weight:bold;color:var(--green)}
+.small-btn{padding:9px 11px;background:var(--green);color:white;font-size:12px}
+.details-btn{background:transparent;color:var(--green);padding:9px 0;font-size:12px;text-align:left}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);background:var(--paper);border-radius:12px}
+.about{background:#eae5da;border-radius:18px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.about p{color:#615d55;line-height:1.7}
+footer{background:#283f35;color:#f8f4ec;padding:30px 22px;text-align:center;font-size:13px}
+footer span{color:#e0bd7e}
+.overlay{display:none;position:fixed;inset:0;background:#17191499;z-index:10;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+.panel{background:var(--paper);border-radius:16px;padding:24px;max-width:520px;width:100%;max-height:85vh;overflow:auto;position:relative}
+.close{position:absolute;right:15px;top:13px;background:#eee9df;padding:7px 11px}
+.panel h2{font-size:27px;margin:5px 35px 15px 0}
+.cart-line{display:grid;grid-template-columns:1fr auto;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}
+.cart-line small{display:block;color:var(--muted);margin-top:4px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button,.remove{background:#eee9df;padding:6px 9px}
+.remove{color:#934d40;margin-left:5px}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:bold;padding:18px 0}
+.checkout{width:100%;background:var(--green);color:white;padding:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr;padding-top:42px}.hero-art{min-height:230px}nav{gap:12px}}
+@media(max-width:520px){.nav{padding:13px 15px}nav a{display:none}.hero,section{padding-left:16px;padding-right:16px}.grid{gap:11px}.card{padding:9px}.cover{height:155px;font-size:17px}.card h3{font-size:16px}.card-bottom{align-items:flex-start;flex-direction:column}.small-btn{width:100%}.about{grid-template-columns:1fr}h2{font-size:29px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="logo">Book<span>Space</span></div>
+    <nav><a href="#catalog">Каталог</a><a href="#about">Про нас</a></nav>
+    <button class="cart-btn" id="openCart">Кошик (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+<main>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Твоя наступна історія починається тут</div>
+      <h1>Книги, до яких хочеться повертатись.</h1>
+      <p>Відкривай нові світи, знаходь улюблених авторів і обирай історію під настрій. Затишна онлайн-книгарня для кожного читача.</p>
+      <button class="primary" onclick="document.getElementById('catalog').scrollIntoView()">Переглянути каталог</button>
+    </div>
+    <div class="hero-art" aria-label="Ілюстрація трьох книг">
+      <div class="book-stack"><div class="book">Таємниці<br>старого<br>міста</div><div class="book">Сила<br>мрій</div><div class="book">Мистецтво<br>жити</div></div>
+    </div>
+  </div>
+
+  <section id="catalog">
+    <div class="section-head"><div><h2>Каталог книг</h2><div class="sub">Обери книгу, яка стане частиною твоєї історії.</div></div></div>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Пошук за назвою або автором...">
+      <select id="sort" aria-label="Сортування"><option value="default">За замовчуванням</option><option value="low">Спочатку дешевші</option><option value="high">Спочатку дорожчі</option></select>
+    </div>
+    <div class="filters" id="filters">
+      <button class="filter active" data-category="Усі">Усі книги</button>
+      <button class="filter" data-category="Роман">Романи</button>
+      <button class="filter" data-category="Фентезі">Фентезі</button>
+      <button class="filter" data-category="Саморозвиток">Саморозвиток</button>
+      <button class="filter" data-category="Класика">Класика</button>
+    </div>
+    <div class="grid" id="bookGrid"></div>
+  </section>
+
+  <section id="about">
+    <div class="about">
+      <div><div class="eyebrow">Трохи про нас</div><h2>Читай. Мрій. Відкривай.</h2></div>
+      <p>BookSpace — навчальний демонстраційний інтернет-магазин книг. Тут можна переглядати каталог, шукати книжки, читати короткі описи та додавати вибране до кошика. Усі ціни й товари наведені для прикладу.</p>
+    </div>
+  </section>
+</main>
+<footer>© 2026 <span>BookSpace</span> · Простір для книжкових відкриттів</footer>
+
+<div class="overlay" id="detailsModal" role="dialog" aria-modal="true">
+  <div class="panel"><button class="close" data-close="detailsModal">✕</button><div id="detailsContent"></div></div>
+</div>
+<div class="overlay" id="cartModal" role="dialog" aria-modal="true">
+  <div class="panel"><button class="close" data-close="cartModal">✕</button><h2>Твій кошик</h2><div id="cartItems"></div><div class="total"><span>Разом:</span><span id="cartTotal">0 грн</span></div><button class="checkout" id="checkout">Оформити замовлення</button><div class="note">Демонстраційний сайт: оформлення не надсилає реальне замовлення та не приймає оплату.</div></div>
+</div>
+<script>
+const books = [
+{id:1,title:"Маленький принц",author:"Антуан де Сент-Екзюпері",category:"Класика",price:220,color:"#55766b",desc:"Зворушлива історія про дружбу, любов і найважливіші речі, які не завжди помітні очима."},
+{id:2,title:"Гаррі Поттер і філософський камінь",author:"Дж. К. Ролінґ",category:"Фентезі",price:390,color:"#67527b",desc:"Перші кроки Гаррі у світі магії, нові друзі та таємниці Гоґвортсу."},
+{id:3,title:"Гордість і упередження",author:"Джейн Остін",category:"Роман",price:280,color:"#a65e50",desc:"Класичний роман про почуття, характер, суспільні правила та непрості рішення."},
+{id:4,title:"Аліса в Країні див",author:"Льюїс Керрол",category:"Фентезі",price:245,color:"#54809a",desc:"Незвичайна подорож у фантастичний світ, де на кожному кроці чекають загадки."},
+{id:5,title:"1984",author:"Джордж Орвелл",category:"Класика",price:310,color:"#565b60",desc:"Відомий антиутопічний роман про свободу, правду та силу особистості."},
+{id:6,title:"Думай повільно… вирішуй швидко",author:"Деніел Канеман",category:"Саморозвиток",price:420,color:"#a17b45",desc:"Книга про те, як працює мислення та чому ми ухвалюємо різні рішення."},
+{id:7,title:"Тінь вітру",author:"Карлос Руїс Сафон",category:"Роман",price:350,color:"#3f536d",desc:"Таємнича історія про книжки, пам’ять і Барселону."},
+{id:8,title:"Хоббіт",author:"Дж. Р. Р. Толкін",category:"Фентезі",price:370,color:"#687b4f",desc:"Пригодницька подорож Більбо Торбина, сповнена несподіванок і чарів."},
+{id:9,title:"Атомні звички",author:"Джеймс Клір",category:"Саморозвиток",price:395,color:"#3e817d",desc:"Практичні ідеї про маленькі звички, які поступово допомагають змінювати життя."},
+{id:10,title:"Лісова пісня",author:"Леся Українка",category:"Класика",price:190,color:"#4c7557",desc:"Поетична драма про Мавку, Лукаша, кохання та гармонію людини з природою."},
+{id:11,title:"Квіти для Елджернона",author:"Деніел Кіз",category:"Роман",price:295,color:"#8a6b8e",desc:"Емоційна історія, що змушує замислитися про людяність і співчуття."},
+{id:12,title:"Хроніки Нарнії",author:"К. С. Льюїс",category:"Фентезі",price:410,color:"#597b8a",desc:"Чарівний світ, у якому на героїв чекають пригоди та важливі випробування."}
+];
+let activeCategory="Усі";
+let cart={};
+const money=n=>n+" грн";
+function renderBooks(){
+ let q=document.getElementById("search").value.trim().toLowerCase();
+ let list=books.filter(b=>(activeCategory==="Усі"||b.category===activeCategory)&&(`${b.title} ${b.author}`).toLowerCase().includes(q));
+ const sort=document.getElementById("sort").value;
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);
+ if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ const grid=document.getElementById("bookGrid");
+ if(!list.length){grid.innerHTML='<div class="empty">За вашим запитом книг не знайдено.</div>';return;}
+ grid.innerHTML=list.map(b=>`<article class="card">
+   <div class="cover" style="background:${b.color}">${b.title}</div>
+   <h3>${b.title}</h3><div class="author">${b.author}</div>
+   <div class="card-bottom"><span class="price">${money(b.price)}</span><button class="small-btn" onclick="addToCart(${b.id})">До кошика</button></div>
+   <button class="details-btn" onclick="showDetails(${b.id})">Детальніше →</button>
+ </article>`).join("");
+}
+function addToCart(id){cart[id]=(cart[id]||0)+1;updateCart();const btn=document.getElementById("cartCount");btn.textContent=cartCount();}
+function cartCount(){return Object.values(cart).reduce((a,b)=>a+b,0)}
+function updateCart(){
+ document.getElementById("cartCount").textContent=cartCount();
+ const entries=Object.entries(cart).filter(([id,n])=>n>0);
+ const box=document.getElementById("cartItems");
+ if(!entries.length){box.innerHTML='<p class="sub">Кошик поки порожній. Додай до нього книжку з каталогу.</p>';document.getElementById("cartTotal").textContent=money(0);return;}
+ let total=0;
+ box.innerHTML=entries.map(([id,n])=>{const b=books.find(x=>x.id===Number(id));total+=b.price*n;return `<div class="cart-line"><div><strong>${b.title}</strong><small>${money(b.price)} за 1 шт.</small></div><div class="qty"><button onclick="changeQty(${id},-1)" aria-label="Зменшити кількість">−</button><b>${n}</b><button onclick="changeQty(${id},1)" aria-label="Збільшити кількість">+</button><button class="remove" onclick="removeItem(${id})">×</button></div></div>`}).join("");
+ document.getElementById("cartTotal").textContent=money(total);
+}
+function changeQty(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];updateCart();}
+function removeItem(id){delete cart[id];updateCart();}
+function showDetails(id){const b=books.find(x=>x.id===id);document.getElementById("detailsContent").innerHTML=`<div class="eyebrow">${b.category}</div><h2>${b.title}</h2><p class="sub">${b.author}</p><p style="line-height:1.7">${b.desc}</p><p class="price">${money(b.price)}</p><button class="primary" onclick="addToCart(${b.id});closeModal('detailsModal');openCart()">Додати до кошика</button>`;document.getElementById("detailsModal").classList.add("show");}
+function openCart(){updateCart();document.getElementById("cartModal").classList.add("show");}
+function closeModal(id){document.getElementById(id).classList.remove("show");}
+document.getElementById("search").addEventListener("input",renderBooks);
+document.getElementById("sort").addEventListener("change",renderBooks);
+document.getElementById("filters").addEventListener("click",e=>{const btn=e.target.closest("button[data-category]");if(!btn)return;activeCategory=btn.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===btn));renderBooks();});
+document.getElementById("openCart").addEventListener("click",openCart);
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+document.querySelectorAll(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("show")}));
+document.getElementById("checkout").addEventListener("click",()=>{if(!cartCount()){alert("Спочатку додайте книги до кошика.");return;}alert("Дякуємо! Це демонстраційний сайт — реальне замовлення не надсилається.");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("show"));});
+renderBooks();updateCart();
+</script>
+</body>
+</html>
